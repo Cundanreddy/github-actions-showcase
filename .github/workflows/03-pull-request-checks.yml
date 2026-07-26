@@ -1,0 +1,32 @@
+# FEATURE DEMONSTRATED: a workflow scoped to ONLY pull requests
+# - reacting to specific PR activity types (opened, synchronize, reopened)
+# - reading PR metadata from the github context
+
+name: 03 - Pull Request Checks
+
+on:
+  pull_request:
+    types: [ opened, synchronize, reopened ]
+
+jobs:
+  pr-info:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+
+      - name: Show PR details
+        run: |
+          echo "PR #${{ github.event.pull_request.number }}: ${{ github.event.pull_request.title }}"
+          echo "From branch: ${{ github.head_ref }} -> into: ${{ github.base_ref }}"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Lint changed code
+        run: npm run lint

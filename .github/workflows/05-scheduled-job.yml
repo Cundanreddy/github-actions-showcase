@@ -1,0 +1,33 @@
+# FEATURE DEMONSTRATED: the schedule trigger (cron)
+# - runs automatically on a timetable, with no push or PR needed
+# - useful for nightly builds, health checks, dependency audits
+
+name: 05 - Scheduled Job
+
+on:
+  schedule:
+    # Runs every day at 02:00 UTC. Cron syntax: minute hour day month weekday
+    - cron: "0 2 * * *"
+  # Also allow running it manually to test without waiting for the schedule
+  workflow_dispatch:
+
+jobs:
+  nightly-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run full test suite
+        run: npm test
+
+      - name: Report
+        run: echo "Nightly check completed at $(date -u)"

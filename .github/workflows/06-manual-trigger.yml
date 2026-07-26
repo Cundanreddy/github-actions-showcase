@@ -1,0 +1,46 @@
+# FEATURE DEMONSTRATED: workflow_dispatch (manual trigger) with inputs
+# - shows up as a "Run workflow" button in the Actions tab
+# - lets a human pick options (like an environment) before running
+
+name: 06 - Manual Trigger
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Environment to target"
+        required: true
+        default: "staging"
+        type: choice
+        options:
+          - staging
+          - production
+      run-tests:
+        description: "Run the test suite as part of this run?"
+        required: false
+        default: true
+        type: boolean
+
+jobs:
+  manual-run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show chosen inputs
+        run: |
+          echo "Target environment: ${{ inputs.environment }}"
+          echo "Run tests: ${{ inputs.run-tests }}"
+
+      - name: Set up Node.js
+        if: ${{ inputs.run-tests == 'true' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install and test
+        if: ${{ inputs.run-tests == 'true' }}
+        run: |
+          npm install
+          npm test

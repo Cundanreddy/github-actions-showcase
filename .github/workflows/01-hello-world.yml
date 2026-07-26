@@ -1,0 +1,17 @@
+# FEATURE DEMONSTRATED: the bare minimum shape of a workflow
+# - name, on, jobs, runs-on, steps, run
+# Trigger this by pushing any commit to any branch.
+
+name: 01 - Hello World
+
+on: push
+
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Say hello
+        run: echo "Hello from GitHub Actions! This job ran on a ${{ runner.os }} runner."
+
+      - name: Show the event that triggered this run
+        run: echo "Triggered by a '${{ github.event_name }}' event on branch ${{ github.ref_name }}"

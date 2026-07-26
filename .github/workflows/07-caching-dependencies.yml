@@ -1,0 +1,37 @@
+# FEATURE DEMONSTRATED: caching dependencies with actions/cache
+# - speeds up repeated runs by reusing node_modules when the lockfile
+#   hasn't changed, instead of re-downloading every package every run
+
+name: 07 - Caching Dependencies
+
+on: push
+
+jobs:
+  cached-install:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Cache node_modules
+        id: npm-cache
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          # Cache key changes whenever package-lock.json changes,
+          # so a new dependency always gets a fresh install.
+          key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+
+      - name: Install dependencies (skipped if cache hit)
+        if: steps.npm-cache.outputs.cache-hit != 'true'
+        run: npm install
+
+      - name: Run tests
+        run: npm test

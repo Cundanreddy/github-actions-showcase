@@ -1,0 +1,31 @@
+# FEATURE DEMONSTRATED: matrix builds
+# - the same job runs multiple times in parallel with different inputs
+# - here: 3 Node versions x 2 operating systems = 6 parallel jobs
+
+name: 04 - Matrix Build
+
+on: push
+
+jobs:
+  test-matrix:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, windows-latest ]
+        node-version: [ 18, 20, 22 ]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run tests
+        run: npm test
