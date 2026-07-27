@@ -2,7 +2,7 @@
 # - name, on, jobs, runs-on, steps, run
 # Trigger this by pushing any commit to any branch.
 
-name: 01 - Hello World
+name: new workflow
 
 on: push
 
